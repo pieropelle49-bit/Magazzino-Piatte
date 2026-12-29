@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magazzino PVC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<style>
+:root{
+  --blu:#1e3a8a; --blu-scuro:#162b68; --blu-chiaro:#e6ecfa;
+  --giallo:#f7bd16; --giallo-scuro:#e0a800;
+  --testo:#17233d; --testo2:#53607a; --linea:#d3dae5; --fondo:#edf1f6; --carta:#fff;
+  --rosso:#b3261e; --rosso-chiaro:#fbe9e7; --ambra:#8a5300; --ambra-chiaro:#fff1d2; --verde:#1b6e46; --verde-chiaro:#e0f3e9;
+  --stretto:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--testo);font:500 16px/1.45 Barlow,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid #5b8def;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* struttura */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.lato{background:var(--blu);color:#fff;padding:20px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.marchio{padding:0 8px 20px;min-height:64px}
+.marchio img{display:block;max-width:100%;max-height:60px}
+.marchio strong{font:700 24px/1.1 var(--stretto)}
+.menu{display:grid;gap:4px}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:6px;background:none;color:#dbe4fb;font-weight:600;text-align:left}
+.menu button:hover{background:#ffffff1a}
+.menu button[aria-current=page]{background:#fff;color:var(--blu)}
+.menu .n{margin-left:auto;font:700 14px var(--stretto);min-width:24px;text-align:center;padding:2px 6px;border-radius:4px}
+.menu .n.avviso{background:var(--giallo);color:var(--testo)}
+.menu hr{width:100%;border:0;border-top:1px solid #ffffff33;margin:10px 0}
+.piede{margin-top:auto;display:grid;gap:8px;font-size:14px}
+.piede button{background:none;border:1px solid #ffffff55;border-radius:6px;color:#fff;text-align:left;padding:8px 12px;overflow:hidden;text-overflow:ellipsis}
+.rete{display:flex;align-items:center;gap:8px;padding:0 12px}
+.rete i{width:10px;height:10px;border-radius:50%;background:#ff8a80}
+.rete.si i{background:#6fe0a3}
+main{padding:28px 32px 60px;max-width:1360px;width:100%}
+.testa{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+.testa h1{font:700 34px/1.1 var(--stretto);margin-right:auto}
+
+/* comandi */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #b9c4d6;background:#fff;font-weight:600}
+.btn:hover:not(:disabled){background:var(--blu-chiaro);border-color:var(--blu)}
+.btn.primo{background:var(--giallo);border-color:var(--giallo)}
+.btn.primo:hover:not(:disabled){background:var(--giallo-scuro);border-color:var(--giallo-scuro)}
+.btn.pericolo{color:var(--rosso)}
+.btn.pieno-rosso{background:var(--rosso);border-color:var(--rosso);color:#fff}
+.btn.pieno-rosso:hover:not(:disabled){background:#8f1c16}
+.campo{min-height:44px;width:100%;padding:0 12px;border:1px solid #b9c4d6;border-radius:6px;background:#fff}
+.cerca{position:relative;flex:1 1 260px;max-width:420px}
+.cerca .ico{position:absolute;left:12px;top:12px;color:var(--testo2)}
+.cerca .campo{padding-left:42px}
+.filtri{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border:1px solid #b9c4d6;background:#fff;border-radius:6px;font-weight:600}
+.seg button b{font-family:var(--stretto);margin-left:4px}
+.seg button[aria-pressed=true]{background:var(--blu);border-color:var(--blu);color:#fff}
+.avvisi{display:grid;gap:8px}
+.avvisi:not(:empty){margin-bottom:16px}
+.avvisi p{padding:12px 16px;border-radius:6px;background:var(--ambra-chiaro);color:#5b3700}
+.avvisi .conazione{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.avvisi p.err{background:var(--rosso-chiaro);color:#7d1a14}
+
+/* tabella */
+.foglio{background:var(--carta);border:1px solid var(--linea);border-radius:8px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 14px;text-align:left;font-size:14px;font-weight:600;color:var(--testo2);background:#f6f8fb;border-bottom:1px solid var(--linea);white-space:nowrap}
+th button{border:0;background:none;padding:4px 0;font-weight:600}
+td{padding:10px 14px;border-bottom:1px solid #e6ebf2;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.num{text-align:right}.cen{text-align:center}
+.codice{font:700 20px/1.2 var(--stretto)}
+.sotto{color:var(--testo2);font-size:14px}
+.colore{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
+
+/* campione profilo: sezione nervata con la finitura della pellicola */
+.camp{--c:#aab4c4;--v:none;width:58px;height:34px;flex:none;border-radius:3px;border:1px solid #0000003d;
+  background:linear-gradient(#ffffff80,#fff0 14% 30%,#0000002e 31% 34%,#ffffff4d 35% 38%,#fff0 39% 68%,#0000002e 69% 72%,#ffffff4d 73% 76%,#fff0 77%,#0000002b),var(--v),var(--c)}
+.camp.legno{--v:repeating-linear-gradient(2deg,#0000 0 3px,#0000002b 3px 4px,#0000 4px 8px,#ffffff1f 8px 9px)}
+.camp.ignoto{--v:repeating-linear-gradient(45deg,#fff6 0 5px,#0000 5px 10px)}
+
+.giac{display:flex;align-items:center;justify-content:center;gap:6px}
+.giac .pm{width:44px;height:44px;border:1px solid #b9c4d6;border-radius:6px;background:#fff;display:grid;place-items:center}
+.giac .pm:hover:not(:disabled){background:var(--blu-chiaro)}
+.giac .q{min-width:66px;height:44px;border:0;border-radius:6px;background:none;font:700 26px/1 var(--stretto)}
+.giac .q:hover{background:var(--blu-chiaro)}
+.q.basso{background:var(--ambra-chiaro);color:var(--ambra)}
+.q.zero{background:var(--rosso-chiaro);color:var(--rosso)}
+.stato{font-size:14px;font-weight:600}
+.stato.basso{color:var(--ambra)}.stato.zero{color:var(--rosso)}.stato.ok{color:var(--verde)}
+.azioni{display:flex;justify-content:flex-end;gap:2px}
+.azioni button{width:40px;height:44px;border:0;background:none;border-radius:6px;display:grid;place-items:center;color:var(--testo2)}
+.azioni button:hover{background:var(--blu-chiaro);color:var(--blu)}
+.azioni button.del:hover{background:var(--rosso-chiaro);color:var(--rosso)}
+.vuoto{padding:48px 24px;text-align:center;color:var(--testo2)}
+.vuoto strong{display:block;color:var(--testo);font-size:19px;margin-bottom:4px}
+.vuoto .btn{margin-top:16px;color:var(--testo)}
+.piccolo{width:84px;text-align:center;font:700 19px var(--stretto)}
+
+/* tavola colori nella scheda */
+.colori{border:1px solid var(--linea);border-radius:8px;padding:12px 14px 14px;margin:0;min-width:0;display:grid;gap:12px}
+.colori legend{font-weight:600;font-size:15px;padding:0 4px}
+.colori h3{font-size:15px;font-weight:600;margin:10px 0 6px}
+.tavola{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+#tavolozza{max-height:330px;overflow:auto;border-top:1px solid var(--linea);padding:0 4px 4px 0}
+@media(max-width:600px){.tavola{grid-template-columns:repeat(3,minmax(0,1fr))}.tavola button{font-size:12px}}
+.tavola button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:74px;padding:7px 4px;border:1px solid var(--linea);border-radius:6px;background:#fff;font-size:13px;line-height:1.15;font-weight:600;overflow-wrap:anywhere}
+.tavola button:hover{background:var(--blu-chiaro)}
+.tavola button[aria-pressed=true]{border-color:var(--blu);box-shadow:inset 0 0 0 2px var(--blu);background:var(--blu-chiaro)}
+.asp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px}
+#aspCamp .camp{display:block;width:84px;height:46px}
+#aspTesto{flex:1 1 150px}
+.su-misura{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:12px;font-weight:600;font-size:15px}
+.su-misura label{display:flex;align-items:center;gap:8px;min-height:44px}
+.su-misura input[type=color]{width:64px;height:40px;padding:2px;border:1px solid #b9c4d6;border-radius:6px;background:#fff}
+.su-misura input[type=checkbox]{width:20px;height:20px}
+
+/* ordini */
+.due{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.blocco h2{font:700 23px/1.2 var(--stretto);margin-bottom:12px}
+.aggiungi{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border-bottom:1px solid var(--linea);background:#f6f8fb}
+.aggiungi .cerca{max-width:none}
+.aggiungi select.stretta{flex:0 1 200px}
+.trovati{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px}
+.trovati button{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid #b9c4d6;border-radius:6px;background:#fff;text-align:left}
+.trovati button>span:nth-child(2){flex:1;min-width:0}
+.trovati button:hover{background:var(--blu-chiaro)}
+.trovati button[aria-pressed=true]{border-color:var(--blu);box-shadow:inset 0 0 0 2px var(--blu)}
+.trovati p{grid-column:1/-1}
+#ordArt{flex:1 1 280px;width:auto;min-width:0}
+.aggiungi select{width:auto;min-width:0}
+.chiusura{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border-top:1px solid var(--linea);align-items:center}
+.chiusura .campo{flex:1 1 240px;width:auto}
+.tag{display:inline-block;padding:3px 10px;border-radius:4px;font-size:14px;font-weight:600;background:#e6ebf2}
+.tag.attesa{background:var(--ambra-chiaro);color:var(--ambra)}.tag.ok{background:var(--verde-chiaro);color:var(--verde)}
+.riga-btn{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.piu{color:var(--verde)}.meno{color:var(--rosso)}
+.delta{font:700 21px var(--stretto)}
+
+/* finestre */
+dialog{border:0;border-radius:10px;padding:0;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--testo);box-shadow:0 20px 60px #0d1a3d66}
+dialog::backdrop{background:#0d1a3d99}
+dialog form{padding:24px;display:grid;gap:16px}
+dialog h2{font:700 26px/1.15 var(--stretto)}
+.lab{display:grid;gap:5px;font-weight:600;font-size:15px}
+.lab small{font-weight:500;color:var(--testo2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fine{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.errore{color:var(--rosso);font-weight:600}
+.errore:empty{display:none}
+.lista{max-height:52vh;overflow:auto;border:1px solid var(--linea);border-radius:6px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--testo);color:#fff;border-radius:8px;padding:12px 18px;display:flex;gap:18px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
+#toast.err{background:var(--rosso)}
+#toast button{border:0;background:none;color:var(--giallo);font-weight:700;padding:6px}
+#stampa{display:none}
+
+@media(max-width:1100px){.app{grid-template-columns:200px minmax(0,1fr)}main{padding:22px 18px 60px}}
+@media(max-width:900px){
+  .app{display:block}
+  .lato{position:static;height:auto;padding:12px 14px;flex-direction:row;align-items:center;gap:12px}
+  .marchio{padding:0;min-height:0}.marchio img{max-height:38px}
+  .piede{margin:0 0 0 auto;display:flex;align-items:center}
+  .piede button{max-width:130px;white-space:nowrap}
+  .rete{padding:0}.rete span{display:none}
+  .menu{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--blu);display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .menu hr{display:none}
+  .menu button{flex-direction:column;gap:2px;justify-content:center;padding:6px 2px;font-size:12px;text-align:center;position:relative;min-height:54px}
+  .menu .n{position:absolute;top:2px;right:6px;margin:0;font-size:12px;padding:0 5px}
+  .menu .n:not(.avviso){display:none}
+  main{padding:18px 14px 110px}
+  .testa{gap:8px}.testa h1{flex:1 1 100%}.testa .btn{flex:1 1 auto;padding:0 12px}
+  #toast{bottom:86px}
+  thead{display:none}
+  tbody,tr,td{display:block}
+  tr{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:14px;border-bottom:1px solid var(--linea)}
+  tr:last-child{border-bottom:0}
+  td{padding:0;border:0;text-align:left}
+  td.largo{flex:1 1 100%}
+  td.fin{margin-left:auto}
+  td[data-l]::before{content:attr(data-l) " ";color:var(--testo2);font-size:14px}
+  .vuota{display:none}
+}
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  body>*:not(#stampa){display:none!important}
+  #stampa{display:block}
+  #stampa h1{font:700 22pt var(--stretto)}
+  #stampa .sopra{display:flex;justify-content:space-between;align-items:end;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px}
+  #stampa table{display:table}#stampa thead{display:table-header-group}#stampa tbody{display:table-row-group}
+  #stampa tr{display:table-row;break-inside:avoid}
+  #stampa th,#stampa td{display:table-cell;border:1px solid #777;padding:6px 8px;color:#000;background:none;white-space:normal}
+  #stampa .num{text-align:right}
+  #stampa .firme{display:flex;gap:60px;margin-top:44px}#stampa .firme span{flex:1;border-top:1px solid #000;padding-top:4px}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-copri" viewBox="0 0 24 24"><path d="M3 8h18v8H3zM3 12h18"/></symbol>
+  <symbol id="i-avviso" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17v.01"/></symbol>
+  <symbol id="i-ordine" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="i-mov" viewBox="0 0 24 24"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"/></symbol>
+  <symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-meno" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-mod" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4l4 4L9 19z"/></symbol>
+  <symbol id="i-copia" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-carrello" viewBox="0 0 24 24"><path d="M3 4h3l2 11h10l2-8H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></symbol>
+  <symbol id="i-storia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="lato">
+    <div class="marchio"><img id="logo" src="https://www.silvestrisinfissi.com/wp-content/uploads/2025/06/logo_silvestris_white1.svg" alt="Logo azienda"></div>
+    <nav class="menu" id="menu" aria-label="Sezioni"></nav>
+    <div class="piede">
+      <button data-act="operatore" id="operatore" title="Il nome che compare nei movimenti"></button>
+      <div class="rete" id="rete" role="status"><i></i><span>Collegamento</span></div>
+    </div>
+  </aside>
+  <main>
+    <div class="avvisi" id="avvisi"></div>
+    <div class="testa" id="testa"></div>
+    <div class="filtri" id="filtri">
+      <div class="cerca"><svg class="ico"><use href="#i-cerca"/></svg><input class="campo" id="cerca" type="search" aria-label="Cerca" autocomplete="off"></div>
+      <select class="campo" id="fColore" style="width:auto" aria-label="Filtra per colore"></select>
+      <div class="seg" id="seg"></div>
+    </div>
+    <div id="vista"></div>
+  </main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="stampa"></div>
+
+<script>
+/* ---------- Impostazioni ---------- */
+const AZIENDA = 'Silvestris Infissi';   // intestazione dei fogli stampati
+const SCORTA_MINIMA = 3;                // usata se l'articolo non ha una sua scorta minima
+const COLORI = ['BIANCO','BIANCO PURO','GOLDEN OAK','NOCE','SHEFFIELD'];
+const SETTORI = {COPRIFILO:'Coprifilo'};
+const firebaseConfig = {
+  apiKey: "AIzaSyC-E2vzuGfOAY61Qx7RFhOQy0b4SsSP31k",
+  authDomain: "magazzino-734e9.firebaseapp.com",
+  databaseURL: "https://magazzino-734e9-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "magazzino-734e9",
+  storageBucket: "magazzino-734e9.firebasestorage.app",
+  messagingSenderId: "977499129700",
+  appId: "1:977499129700:web:7afc52e0ad0e7b8d955c71"
+};
+
+/* ---------- Utilità ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const int = v => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
+const quando = t => t ? new Date(t).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+const giorno = t => new Date(t || Date.now()).toLocaleDateString('it-IT');
+const memo = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem('magazzino_'+k)) ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem('magazzino_'+k, JSON.stringify(v)); } catch {} }
+};
+
+/* ---------- Stato ---------- */
+let articoli = {}, alzante = [], ordini = {}, movimenti = [];
+let caricato = false, collegato = false, erroreDati = '', extraNegato = false;
+let vista = 'COPRIFILO', stato = 'tutti', ordina = {campo:'color', verso:1}, tipoMov = 'tutti';
+let bozza = memo.get('bozza', []).filter(r => r.sector !== 'ALZANTE'), notaBozza = memo.get('notaBozza', '');
+let tinteSalvate = memo.get('tinte', {});
+let ordCerca = '', ordColore = '';
+let operatore = memo.get('operatore', '');
+const proposte = {};
+
+let rArt, rExtra, TS;
+if (window.firebase) {
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  TS = firebase.database.ServerValue.TIMESTAMP;
+  rArt = db.ref('magazzino_pvc');
+  rExtra = db.ref('magazzino_pvc_extra');       // ordini, movimenti e numerazione
+  db.ref('.info/connected').on('value', s => { collegato = !!s.val(); disegna(); });
+  rArt.on('value', s => {
+    articoli = {}; alzante = [];
+    Object.entries(s.val() || {}).forEach(([k, a]) => {
+      if (!a || typeof a !== 'object') return;
+      if (a.sector === 'ALZANTE') { alzante.push({...a, key:k}); return; } // settore dismesso
+      articoli[k] = {key:k, sector:'COPRIFILO', color:String(a.color || ''), code:String(a.code || ''), desc:String(a.desc || ''),
+        qty:int(a.qty), min:a.min == null ? SCORTA_MINIMA : int(a.min), minProprio:a.min != null, pos:String(a.pos || '')};
+    });
+    caricato = true; erroreDati = ''; disegna();
+  }, () => { erroreDati = 'Il database non permette la lettura del magazzino. Controlla le regole di Firebase per "magazzino_pvc".'; disegna(); });
+  const negato = () => { extraNegato = true; disegna(); };
+  rExtra.child('ordini').on('value', s => { ordini = s.val() || {}; disegna(); }, negato);
+  rExtra.child('colori').on('value', s => {
+    Object.values(s.val() || {}).forEach(v => { if (valido(v) && v.nome) tinteSalvate[v.nome] = v; });
+    memo.set('tinte', tinteSalvate); disegna();
+  }, negato);
+  rExtra.child('movimenti').limitToLast(500).on('value', s => {
+    movimenti = Object.values(s.val() || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)); disegna();
+  }, negato);
+} else {
+  erroreDati = 'Impossibile caricare Firebase. Controlla la connessione a internet e ricarica la pagina.';
+}
+
+/* ---------- Calcoli ---------- */
+const lista = () => Object.values(articoli);
+const livello = a => a.qty <= 0 ? 'zero' : a.qty <= a.min ? 'basso' : 'ok';
+const nomeLivello = {zero:'Esaurito', basso:'Sotto scorta', ok:'Disponibile'};
+const aperto = o => o.stato === 'attesa' || o.stato === 'parziale';
+function inArrivo(){
+  const m = {};
+  Object.values(ordini).filter(aperto).forEach(o => (o.righe || []).forEach(r => { m[r.key] = (m[r.key] || 0) + Math.max(0, r.qty - int(r.ric)); }));
+  return m;
+}
+const daRiordinare = () => { const arr = inArrivo(); return lista().filter(a => a.qty + (arr[a.key] || 0) <= a.min); };
+const proposta = a => proposte[a.key] ?? Math.max(1, a.min * 2 - a.qty - (inArrivo()[a.key] || 0));
+/* Tavola colori: [nome, tinta]. Le tinte a schermo sono indicative. */
+const TINTE = [['BIANCO','#f3f3ee'],['BIANCO PURO','#fdfeff'],['CREMA','#eee3c4'],['AVORIO','#e6d2b5'],['GRIGIO LUCE','#cbd0cc'],['GRIGIO AGATA','#b5b8b1'],['ALLUMINIO','#a5a8a6'],['GRIGIO','#8f979c'],['SHEFFIELD','#8b8f8c'],['GRIGIO QUARZO','#6c6860'],['GRIGIO BASALTO','#4e5754'],['ANTRACITE','#383e42'],['NERO','#1c1d1f'],['BRONZO','#5b4a3a'],['MARRONE','#49392d'],['TESTA DI MORO','#382c1e'],['ROSSO VINO','#5e2028'],['VERDE','#2f4a3a'],['VERDE MUSCHIO','#0f4336'],['BLU ACCIAIO','#232c3f']];
+const LEGNI = [['GOLDEN OAK','#b8702a'],['NOCE','#6b3d1e'],['ROVERE','#b58a55'],['ROVERE CHIARO','#d3b183'],['ROVERE SCURO','#59402a'],['ROVERE GRIGIO','#8d857a'],['WINCHESTER','#b57c42'],['DOUGLAS','#a8602f'],['PINO','#d9a45b'],['CILIEGIO','#8e3b22'],['MOGANO','#5c2218'],['WENGE','#33241d']];
+const TAVOLA = [...LEGNI.map(([nome, hex]) => ({nome, hex, legno:true})), ...TINTE.map(([nome, hex]) => ({nome, hex, legno:false}))];
+const nomeColore = c => String(c || '').trim().replace(/\s+/g, ' ').toUpperCase();
+const valido = x => x && /^#[0-9a-f]{6}$/i.test(x.hex);
+function aspetto(c){ // prima quello salvato per il nome, poi la tavola, poi un nome simile
+  const C = nomeColore(c);
+  return [tinteSalvate[C], TAVOLA.find(t => t.nome === C), TAVOLA.find(t => C.includes(t.nome))].find(valido) || null;
+}
+const disegnaCampione = x => x ? `<span class="camp ${x.legno ? 'legno' : ''}" style="--c:${x.hex}"></span>` : '<span class="camp ignoto"></span>';
+const campione = c => disegnaCampione(aspetto(c));
+/* Restituisce false se il colore è rimasto solo su questo dispositivo. */
+async function salvaAspetto(nome, x){
+  const v = {nome, hex:x.hex, legno:!!x.legno};
+  tinteSalvate = {...tinteSalvate, [nome]:v}; memo.set('tinte', tinteSalvate); disegna();
+  if (extraNegato) return false;
+  try { await rExtra.child('colori/' + encodeURIComponent(nome).replace(/\./g, '%2E')).set(v); return true; }
+  catch (e) { console.error(e); return false; }
+}
+const cellaColore = c => `<div class="colore">${campione(c)}<span>${esc(c)}</span></div>`;
+
+/* ---------- Scritture ---------- */
+function avviso(testo, err, azione){
+  const t = $('toast'); clearTimeout(avviso.t);
+  t.className = err ? 'err' : ''; t.innerHTML = `<span>${esc(testo)}</span>`;
+  if (azione) { const b = document.createElement('button'); b.textContent = 'Annulla'; b.onclick = () => { t.hidden = true; azione(); }; t.append(b); }
+  t.hidden = false; avviso.t = setTimeout(() => t.hidden = true, azione ? 8000 : 4500);
+}
+function pronto(){
+  if (rArt && collegato && caricato) return true;
+  avviso('Non sei collegato al database: la modifica non è stata salvata.', true); return false;
+}
+async function prova(fn){
+  try { return await fn(); }
+  catch (e) { console.error(e); avviso(e.utente || 'Modifica non salvata. Controlla la connessione e i permessi del database.', true); return false; }
+}
+const errore = m => Object.assign(new Error(m), {utente:m});
+
+let ultimo = null; // i click ravvicinati su + e - finiscono in un solo movimento
+function registra(a, tipo, prima, dopo, nota, rapido){
+  if (extraNegato) return;
+  const fallito = () => { ultimo = null; extraNegato = true; disegna(); };
+  if (rapido && ultimo && ultimo.key === a.key && Date.now() - ultimo.t < 10000) {
+    ultimo.t = Date.now();
+    const d = dopo - ultimo.prima;
+    ultimo.ref.update({dopo, delta:d, tipo:d < 0 ? 'scarico' : 'carico'}).catch(fallito);
+    return;
+  }
+  const ref = rExtra.child('movimenti').push();
+  ref.set({ts:TS, key:a.key, code:a.code, desc:a.desc, color:a.color, sector:a.sector, tipo, prima, dopo, delta:dopo - prima, nota:nota || '', chi:operatore}).catch(fallito);
+  ultimo = rapido ? {key:a.key, ref, prima, t:Date.now()} : null;
+}
+/* La giacenza cambia con una transazione: due PC insieme non si sovrascrivono. */
+async function cambiaGiacenza(key, calcola, tipo, nota, rapido){
+  let prima = 0, dopo = 0, insuff = false;
+  const r = await rArt.child(key).transaction(x => {
+    if (x === null) return null;
+    prima = int(x.qty); dopo = calcola(prima); insuff = dopo < 0;
+    if (insuff) return;
+    return {...x, qty:dopo};
+  });
+  if (insuff) throw errore(`Giacenza insufficiente: disponibili ${prima} pezzi.`);
+  if (!r.committed || r.snapshot.val() === null) throw errore("L'articolo non esiste più in magazzino.");
+  if (dopo !== prima) registra({...r.snapshot.val(), key}, tipo || (dopo > prima ? 'carico' : 'scarico'), prima, dopo, nota, rapido);
+  return true;
+}
+
+/* ---------- Disegno ---------- */
+const VOCI = [['COPRIFILO','Coprifilo','copri'],null,['RIORDINO','Da riordinare','avviso'],['ORDINI','Ordini','ordine'],['MOVIMENTI','Movimenti','mov']];
+function disegna(){
+  const f = document.activeElement, fid = f && f.dataset ? f.dataset.fid : null;
+  let sel = null; try { sel = fid ? f.selectionStart : null; } catch {}
+  const nRi = daRiordinare().length, nOrd = Object.values(ordini).filter(aperto).length;
+  $('menu').innerHTML = VOCI.map(v => {
+    if (!v) return '<hr>';
+    const [id, nome, ic] = v;
+    const n = SETTORI[id] ? lista().filter(a => a.sector === id).length : id === 'RIORDINO' ? nRi : id === 'ORDINI' ? nOrd : 0;
+    return `<button data-act="vai" data-v="${id}" data-fid="m${id}" ${vista === id ? 'aria-current="page"' : ''}>${ico(ic)}${nome}${n ? `<span class="n ${id === 'RIORDINO' ? 'avviso' : ''}">${n}</span>` : ''}</button>`;
+  }).join('');
+  $('operatore').textContent = operatore ? 'Operatore: ' + operatore : 'Imposta operatore';
+  $('rete').className = 'rete' + (collegato ? ' si' : '');
+  $('rete').title = $('rete').lastElementChild.textContent = collegato ? 'Collegato' : 'Non collegato';
+  const av = [];
+  if (erroreDati) av.push(`<p class="err">${esc(erroreDati)}</p>`);
+  else if (caricato && !collegato) av.push('<p class="err">Connessione assente. Vedi gli ultimi dati ricevuti; le modifiche sono bloccate fino al ritorno della rete.</p>');
+  if (extraNegato) av.push('<p>Ordini, movimenti e colori condivisi non si possono salvare: nelle regole di Firebase manca il permesso per "magazzino_pvc_extra". Giacenze e stampa funzionano comunque.</p>');
+  if (alzante.length) av.push(`<p class="conazione"><span>Il settore Alzante non è più nell'app, ma nel database ci sono ancora ${alzante.length} suoi articoli.</span><button class="btn pericolo" data-act="eliminaAlzante">Elimina articoli Alzante</button></p>`);
+  $('avvisi').innerHTML = av.join('');
+
+  const settore = !!SETTORI[vista];
+  $('filtri').hidden = !settore && vista !== 'MOVIMENTI';
+  $('fColore').hidden = !settore;
+  $('cerca').placeholder = settore ? 'Cerca codice, colore, descrizione, posizione' : 'Cerca articolo, commessa, operatore';
+  if (settore) disegnaSettore(); else ({RIORDINO:disegnaRiordino, ORDINI:disegnaOrdini, MOVIMENTI:disegnaMovimenti})[vista]();
+  if (fid) { const n = document.querySelector(`[data-fid="${CSS.escape(fid)}"]`); if (n && n !== document.activeElement) { n.focus({preventScroll:true}); try { if (sel != null) n.setSelectionRange(sel, sel); } catch {} } }
+}
+const vuoto = (t, s, b = '') => `<div class="foglio vuoto"><strong>${t}</strong>${s}${b ? '<br>' + b : ''}</div>`;
+const attesaDati = () => erroreDati ? vuoto('Magazzino non disponibile', "Risolvi l'errore qui sopra e ricarica la pagina.") : vuoto('Caricamento del magazzino', 'Sto leggendo le giacenze.');
+
+function visibili(){
+  const q = $('cerca').value.trim().toLowerCase().split(/\s+/).filter(Boolean), col = $('fColore').value;
+  return lista().filter(a => a.sector === vista && (!col || a.color === col) && (stato === 'tutti' || livello(a) === stato)
+      && q.every(p => [a.code, a.color, a.desc, a.pos].join(' ').toLowerCase().includes(p)))
+    .sort((a, b) => { const c = ordina.campo, x = a[c], y = b[c];
+      return ordina.verso * (typeof x === 'number' ? x - y : x.localeCompare(y, 'it', {numeric:true})) || a.code.localeCompare(b.code, 'it', {numeric:true}); });
+}
+function disegnaSettore(){
+  const tutti = lista().filter(a => a.sector === vista);
+  $('testa').innerHTML = `<h1>${SETTORI[vista]}</h1>
+    <button class="btn" data-act="stampaInventario">Stampa inventario</button>
+    <button class="btn" data-act="csvInventario">Esporta per Excel</button>
+    <button class="btn primo" data-act="nuovo">${ico('piu')}Aggiungi profilo</button>`;
+  const col = $('fColore').value, cs = [...new Set(tutti.map(a => a.color))].sort();
+  $('fColore').innerHTML = '<option value="">Tutti i colori</option>' + cs.map(c => `<option ${c === col ? 'selected' : ''} value="${esc(c)}">${esc(c)}</option>`).join('');
+  const n = s => tutti.filter(a => livello(a) === s).length;
+  $('seg').innerHTML = [['tutti','Tutti',tutti.length],['basso','Sotto scorta',n('basso')],['zero','Esauriti',n('zero')]]
+    .map(([id, t, c]) => `<button data-act="stato" data-v="${id}" data-fid="s${id}" aria-pressed="${stato === id}">${t} <b>${c}</b></button>`).join('');
+  if (!caricato) return $('vista').innerHTML = attesaDati();
+  if (!tutti.length) return $('vista').innerHTML = vuoto('Nessun profilo in questo settore', 'Inserisci il primo articolo con codice, colore e giacenza.', '<button class="btn primo" data-act="nuovo">Aggiungi profilo</button>');
+  const righe = visibili(), arr = inArrivo();
+  if (!righe.length) return $('vista').innerHTML = vuoto('Nessun articolo trovato', 'Cambia ricerca o togli i filtri.', '<button class="btn" data-act="pulisci">Togli i filtri</button>');
+  const th = (c, t, cl = '') => `<th class="${cl}" ${ordina.campo === c ? `aria-sort="${ordina.verso > 0 ? 'ascending' : 'descending'}"` : ''}><button data-act="ordinaPer" data-v="${c}" data-fid="h${c}">${t}${ordina.campo === c ? (ordina.verso > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
+  $('vista').innerHTML = `<div class="foglio"><table><thead><tr>${th('color','Colore')}${th('code','Codice e descrizione')}${th('pos','Posizione')}${th('qty','Giacenza','cen')}<th>Stato</th><th class="num">Azioni</th></tr></thead><tbody>${righe.map(a => {
+    const l = livello(a), k = esc(a.key), nome = esc(a.code + ' ' + a.color);
+    return `<tr>
+      <td>${cellaColore(a.color)}</td>
+      <td class="largo"><div class="codice">${esc(a.code)}</div><div class="sotto">${esc(a.desc)}</div></td>
+      <td class="${a.pos ? '' : 'vuota'}" ${a.pos ? 'data-l="Posizione"' : ''}>${esc(a.pos)}</td>
+      <td><div class="giac">
+        <button class="pm" data-act="meno" data-k="${k}" data-fid="a${k}" aria-label="Togli un pezzo, ${nome}" ${a.qty <= 0 ? 'disabled' : ''}>${ico('meno')}</button>
+        <button class="q ${l}" data-act="movimento" data-k="${k}" data-fid="q${k}" title="Carica o scarica più pezzi" aria-label="${a.qty} pezzi, ${nome}. Carica o scarica">${a.qty}</button>
+        <button class="pm" data-act="piu" data-k="${k}" data-fid="p${k}" aria-label="Aggiungi un pezzo, ${nome}">${ico('piu')}</button></div></td>
+      <td><div class="stato ${l}">${nomeLivello[l]}</div><div class="sotto">Minimo ${a.min}${arr[a.key] ? `, in arrivo ${arr[a.key]}` : ''}</div></td>
+      <td class="fin"><div class="azioni">
+        <button data-act="ordina" data-k="${k}" title="Metti in ordine" aria-label="Metti in ordine ${nome}">${ico('carrello')}</button>
+        <button data-act="storia" data-k="${k}" title="Movimenti" aria-label="Movimenti di ${nome}">${ico('storia')}</button>
+        <button data-act="modifica" data-k="${k}" title="Modifica" aria-label="Modifica ${nome}">${ico('mod')}</button>
+        <button data-act="duplica" data-k="${k}" title="Copia" aria-label="Copia ${nome}">${ico('copia')}</button>
+        <button class="del" data-act="elimina" data-k="${k}" title="Elimina" aria-label="Elimina ${nome}">${ico('del')}</button></div></td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function disegnaRiordino(){
+  const r = daRiordinare().sort((a, b) => a.qty - b.qty), arr = inArrivo();
+  $('testa').innerHTML = `<h1>Da riordinare</h1>${r.length ? `<button class="btn primo" data-act="tuttiInBozza">${ico('carrello')}Metti tutti in ordine</button>` : ''}`;
+  if (!caricato) return $('vista').innerHTML = attesaDati();
+  if (!r.length) return $('vista').innerHTML = vuoto('Scorte a posto', 'Nessun articolo è sotto la scorta minima, contando anche la merce in arrivo.');
+  $('vista').innerHTML = `<p class="sotto" style="margin-bottom:12px">La quantità proposta riporta la scorta al doppio del minimo. Puoi cambiarla.</p><div class="foglio"><table><thead><tr><th>Colore</th><th>Articolo</th><th class="cen">Giacenza</th><th class="cen">Minimo</th><th class="cen">In arrivo</th><th class="num">Da ordinare</th></tr></thead><tbody>${r.map(a => { const k = esc(a.key), b = bozza.find(x => x.key === a.key);
+    return `<tr><td>${cellaColore(a.color)}</td><td class="largo"><div class="codice">${esc(a.code)}</div><div class="sotto">${esc(a.desc)}</div></td>
+      <td class="cen" data-l="Giacenza"><span class="delta stato ${livello(a)}">${a.qty}</span></td><td class="cen" data-l="Minimo">${a.min}</td><td class="cen" data-l="In arrivo">${arr[a.key] || 0}</td>
+      <td class="fin">${b ? `<div class="riga-btn"><span class="tag ok">${b.qty} nella bozza</span></div>` : `<div class="riga-btn"><input class="campo piccolo" type="number" min="1" inputmode="numeric" data-in="proposta" data-k="${k}" data-fid="r${k}" value="${proposta(a)}" aria-label="Quantità da ordinare, ${esc(a.code)}"><button class="btn" data-act="ordina" data-k="${k}">Metti in ordine</button></div>`}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+const nomeStato = {attesa:['In attesa','attesa'], parziale:['Arrivato in parte','attesa'], ricevuto:['Ricevuto','ok'], chiuso:['Chiuso',''], annullato:['Annullato','']};
+function articoliOrdine(){
+  const q = ordCerca.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return lista().filter(a => (!ordColore || a.color === ordColore) && q.every(p => [a.code, a.color, a.desc, a.pos].join(' ').toLowerCase().includes(p)))
+    .sort((a, b) => a.code.localeCompare(b.code, 'it', {numeric:true}) || a.color.localeCompare(b.color));
+}
+function scegliPerOrdine(k){ $('ordArt').value = k; disegna(); $('ordQta').focus(); }
+function disegnaOrdini(){
+  $('testa').innerHTML = '<h1>Ordini</h1>';
+  const trovati = articoliOrdine(), filtro = ordCerca.trim() || ordColore;
+  const opz = trovati.map(a => `<option value="${esc(a.key)}">${esc(a.code)} - ${esc(a.color)} - ${esc(a.desc)} (giacenza ${a.qty})</option>`).join('');
+  const colori = [...new Set(lista().map(a => a.color))].sort();
+  const scelto = $('ordArt') ? $('ordArt').value : '', q = $('ordQta') ? $('ordQta').value : '';
+  const tot = bozza.reduce((s, r) => s + r.qty, 0);
+  const os = Object.entries(ordini).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+  $('vista').innerHTML = `<div class="due"><section class="blocco"><h2>Nuovo ordine</h2><div class="foglio">
+    <form class="aggiungi" data-form="riga">
+      <div class="cerca"><svg class="ico"><use href="#i-cerca"/></svg><input class="campo" type="search" data-in="ordCerca" data-fid="ordCerca" value="${esc(ordCerca)}" placeholder="Trova profilo: codice, colore, descrizione" aria-label="Trova profilo" autocomplete="off"></div>
+      <select class="campo stretta" id="ordColore" data-fid="ordColore" aria-label="Filtra per colore"><option value="">Tutti i colori</option>${colori.map(c => `<option value="${esc(c)}" ${c === ordColore ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      ${filtro ? `<div class="trovati">${trovati.slice(0, 8).map(a => `<button type="button" data-act="scegli" data-k="${esc(a.key)}" data-fid="o${esc(a.key)}" aria-pressed="${a.key === scelto}">${campione(a.color)}<span><b class="codice">${esc(a.code)}</b> ${esc(a.color)}<span class="sotto" style="display:block">${esc(a.desc)}</span></span><span class="stato ${livello(a)}">Giacenza ${a.qty}</span></button>`).join('') || '<p class="sotto">Nessun profilo trovato. Cambia ricerca o colore.</p>'}${trovati.length > 8 ? `<p class="sotto">Altri ${trovati.length - 8} profili: scrivi qualcosa in più o usa la tendina.</p>` : ''}</div>` : ''}
+      <select class="campo" id="ordArt" data-fid="ordArt" aria-label="Articolo"><option value="">${filtro ? `Scegli tra i trovati (${trovati.length})` : 'Scegli un profilo'}</option>${opz}</select>
+      <input class="campo piccolo" id="ordQta" data-fid="ordQta" type="number" min="1" inputmode="numeric" placeholder="Q.tà" aria-label="Quantità"><button class="btn">Aggiungi</button></form>
+    ${bozza.length ? `<table><thead><tr><th>Colore</th><th>Articolo</th><th class="num">Quantità</th></tr></thead><tbody>${bozza.map((r, i) => `<tr><td>${cellaColore(r.color)}</td><td class="largo"><div class="codice">${esc(r.code)}</div><div class="sotto">${esc(r.desc)}</div></td>
+      <td class="fin"><div class="riga-btn"><input class="campo piccolo" type="number" min="1" inputmode="numeric" data-in="bozza" data-i="${i}" data-fid="b${esc(r.key)}" value="${r.qty}" aria-label="Quantità ${esc(r.code)}"><span class="azioni"><button class="del" data-act="togliRiga" data-i="${i}" title="Togli" aria-label="Togli ${esc(r.code)}">${ico('del')}</button></span></div></td></tr>`).join('')}</tbody></table>
+    <div class="chiusura"><input class="campo" data-in="nota" data-fid="nota" value="${esc(notaBozza)}" placeholder="Fornitore o nota" aria-label="Fornitore o nota">
+      <button class="btn pericolo" data-act="svuota">Svuota</button><button class="btn" data-act="copiaBozza">Copia testo</button><button class="btn" data-act="stampaBozza">Stampa</button><button class="btn" data-act="pdfBozza">Scarica PDF</button>
+      <button class="btn primo" data-act="conferma" ${extraNegato ? 'disabled' : ''}>Registra ordine</button></div>`
+    : '<div class="vuoto"><strong>La bozza è vuota</strong>Scegli un articolo qui sopra, oppure parti da "Da riordinare".</div>'}</div>
+    ${bozza.length ? `<p class="sotto" style="margin-top:8px">${bozza.length} ${bozza.length === 1 ? 'articolo' : 'articoli'}, <span id="totBozza">${tot}</span> pezzi. La bozza resta su questo dispositivo finché non la registri.</p>` : ''}</section>
+    <section class="blocco"><h2>Ordini registrati</h2>${os.length ? `<div class="foglio"><table><thead><tr><th>Ordine</th><th>Contenuto</th><th>Stato</th><th class="num">Azioni</th></tr></thead><tbody>${os.map(([id, o]) => { const rr = o.righe || [], t = rr.reduce((s, r) => s + r.qty, 0), c = rr.reduce((s, r) => s + int(r.ric), 0), [ns, cl] = nomeStato[o.stato] || [o.stato, ''];
+      return `<tr><td><div class="codice">${esc(o.num)}</div><div class="sotto">${quando(o.ts)}${o.chi ? ', ' + esc(o.chi) : ''}</div></td><td class="largo">${rr.slice(0, 3).map(r => `${r.qty} x ${esc(r.code)} ${esc(r.color)}`).join('<br>')}${rr.length > 3 ? `<br>e altri ${rr.length - 3}` : ''}${o.nota ? `<div class="sotto">${esc(o.nota)}</div>` : ''}</td>
+      <td><span class="tag ${cl}">${esc(ns)}</span><div class="sotto">Arrivati ${c} su ${t}</div></td>
+      <td class="fin"><div class="riga-btn"><button class="btn" data-act="stampaOrdine" data-k="${esc(id)}">Stampa</button><button class="btn" data-act="pdfOrdine" data-k="${esc(id)}">Scarica PDF</button>${aperto(o) ? `<button class="btn pericolo" data-act="chiudiOrdine" data-k="${esc(id)}">${c ? 'Chiudi' : 'Annulla'}</button><button class="btn primo" data-act="ricevi" data-k="${esc(id)}">Ricevi merce</button>` : ''}</div></td></tr>`; }).join('')}</tbody></table></div>`
+    : vuoto('Nessun ordine registrato', "Quando registri un ordine lo trovi qui, e all'arrivo carichi la merce in un passaggio.")}</section></div>`;
+  $('ordArt').value = scelto; if (!$('ordArt').value) $('ordArt').value = ''; $('ordQta').value = q;
+}
+const nomeTipo = {carico:'Carico', scarico:'Scarico', rettifica:'Rettifica', nuovo:'Nuovo articolo', eliminato:'Eliminato'};
+function movFiltrati(){
+  const q = $('cerca').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return movimenti.filter(m => (tipoMov === 'tutti' || m.tipo === tipoMov) && q.every(p => [m.code, m.color, m.desc, m.nota, m.chi].join(' ').toLowerCase().includes(p)));
+}
+const segno = d => `<span class="delta ${d < 0 ? 'meno' : 'piu'}">${d > 0 ? '+' : ''}${d}</span>`;
+function disegnaMovimenti(){
+  $('testa').innerHTML = '<h1>Movimenti</h1><button class="btn" data-act="csvMovimenti">Esporta per Excel</button>';
+  $('seg').innerHTML = [['tutti','Tutti'],['carico','Carichi'],['scarico','Scarichi'],['rettifica','Rettifiche']].map(([id, t]) => `<button data-act="tipoMov" data-v="${id}" data-fid="t${id}" aria-pressed="${tipoMov === id}">${t}</button>`).join('');
+  const r = movFiltrati();
+  $('vista').innerHTML = r.length ? `<div class="foglio"><table><thead><tr><th>Data</th><th>Movimento</th><th>Articolo</th><th class="num">Pezzi</th><th class="num">Giacenza</th><th>Commessa o nota</th><th>Operatore</th></tr></thead><tbody>${r.map(m => `<tr><td>${quando(m.ts)}</td><td>${nomeTipo[m.tipo] || esc(m.tipo)}</td><td class="largo"><div class="codice">${esc(m.code)}</div><div class="sotto">${esc(m.color)}, ${esc(m.desc)}</div></td><td class="num">${segno(int(m.delta))}</td><td class="num" data-l="Giacenza">${int(m.prima)} → ${int(m.dopo)}</td><td class="${m.nota ? '' : 'vuota'}">${esc(m.nota)}</td><td class="${m.chi ? '' : 'vuota'}">${esc(m.chi)}</td></tr>`).join('')}</tbody></table></div><p class="sotto" style="margin-top:8px">Sono mostrati al massimo gli ultimi 500 movimenti.</p>`
+    : movimenti.length ? vuoto('Nessun movimento trovato', 'Cambia ricerca o tipo di movimento.') : vuoto('Nessun movimento registrato', 'Da ora ogni carico, scarico e rettifica compare qui con data e operatore.');
+}
+
+/* ---------- Finestre ---------- */
+const dlg = $('dlg');
+function apri(html, invia){
+  dlg.innerHTML = `<form novalidate>${html}</form>`;
+  const f = dlg.firstChild;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const b = f.querySelector('[type=submit]'); if (b) b.disabled = true;
+    const err = f.querySelector('.errore'); if (err) err.textContent = '';
+    try { const r = await invia(new FormData(f), e.submitter); if (r !== false) dlg.close(); }
+    catch (x) { if (!x.utente) console.error(x); const m = x.utente || 'Modifica non salvata. Controlla la connessione e i permessi del database.'; if (err) err.textContent = m; else avviso(m, true); }
+    if (b) b.disabled = false;
+  };
+  dlg.showModal(); return f;
+}
+const serveRete = () => { if (!rArt || !collegato) throw errore('Non sei collegato al database. Riprova quando torna la rete.'); };
+const fine = (t, cl = 'primo', no = 'Annulla') => `<p class="errore" role="alert"></p><div class="fine"><button type="button" class="btn" data-act="chiudi">${no}</button><button type="submit" class="btn ${cl}">${t}</button></div>`;
+const intero = (v, nome, min) => { const s = String(v).trim(); if (!/^\d+$/.test(s) || +s < min) throw errore(`${nome}: scrivi un numero intero da ${min} in su.`); return +s; };
+
+const tessere = (l, legno) => l.map(([n, hex]) => `<button type="button" data-tinta="${hex}" data-legno="${legno ? 1 : ''}" data-nome="${n}">${disegnaCampione({hex, legno})}<span>${n}</span></button>`).join('');
+function finestraArticolo(a, copia){
+  let scelto = null; // aspetto scelto dalla tavola, da salvare per il nome
+  const nuovo = !a || copia, x = a || {color:'BIANCO', code:'', desc:'', qty:0, pos:''};
+  const f = apri(`<h2>${copia ? 'Copia profilo' : nuovo ? 'Nuovo profilo' : 'Modifica profilo'}</h2>
+    <fieldset class="colori"><legend>Colore</legend>
+      <div class="tavola" id="noti"></div>
+      <label class="lab">Nome del colore<input class="campo" name="color" value="${esc(x.color)}" autocomplete="off" placeholder="Esempio: ROVERE GRIGIO"></label>
+      <div class="asp"><span id="aspCamp"></span><span id="aspTesto" role="status"></span><button type="button" class="btn" id="aspBtn" aria-expanded="false">Cambia aspetto</button></div>
+      <div id="tavolozza" hidden>
+        <h3>Effetto legno</h3><div class="tavola">${tessere(LEGNI, true)}</div>
+        <h3>Tinte unite</h3><div class="tavola">${tessere(TINTE, false)}</div>
+        <div class="su-misura"><label>Altra tinta <input type="color" id="misTinta" value="#8f979c"></label><label><input type="checkbox" id="misLegno"> Effetto legno</label></div>
+      </div></fieldset>
+    <label class="lab">Codice Schuco<input class="campo" name="code" value="${esc(x.code)}" autocomplete="off"></label>
+    <label class="lab">Descrizione<input class="campo" name="desc" value="${esc(x.desc)}" autocomplete="off"></label>
+    <div class="g2"><label class="lab">Giacenza<input class="campo" name="qty" type="number" min="0" inputmode="numeric" value="${copia ? 0 : x.qty}"></label>
+    <label class="lab">Scorta minima<input class="campo" name="min" type="number" min="0" inputmode="numeric" value="${x.minProprio ? x.min : ''}" placeholder="${SCORTA_MINIMA}"></label></div>
+    <label class="lab">Posizione<input class="campo" name="pos" value="${esc(x.pos)}" placeholder="Esempio: scaffale B, ripiano 2"></label>${fine(nuovo ? 'Aggiungi profilo' : 'Salva modifiche')}`,
+  async d => {
+    serveRete();
+    const color = nomeColore(d.get('color'));
+    const dati = {sector:'COPRIFILO', color, code:d.get('code').trim(), desc:d.get('desc').trim(), pos:d.get('pos').trim(), min:String(d.get('min')).trim() === '' ? null : intero(d.get('min'), 'Scorta minima', 0)};
+    if (!color) throw errore('Scegli un colore o scrivi il suo nome.');
+    if (!dati.code) throw errore('Scrivi il codice Schuco.');
+    if (!dati.desc) throw errore('Scrivi la descrizione.');
+    const qty = intero(d.get('qty'), 'Giacenza', 0);
+    const finito = async t => {
+      const v = aspetto(color), cambia = scelto && !(v && v.hex === scelto.hex && !!v.legno === !!scelto.legno);
+      const ok = !cambia || await salvaAspetto(color, scelto);
+      ok ? avviso(cambia ? `${t} Colore ${color} salvato.` : t) : avviso(`${t} Il colore ${color} è salvato solo su questo dispositivo: manca il permesso su Firebase.`, true);
+    };
+    const doppio = lista().find(b => (nuovo || b.key !== a.key) && b.sector === dati.sector && b.color.toUpperCase() === color && b.code.toLowerCase() === dati.code.toLowerCase() && b.desc.toLowerCase() === dati.desc.toLowerCase());
+    if (doppio) throw errore(`Esiste già: ${doppio.code} ${doppio.color}, stessa descrizione, giacenza ${doppio.qty}.`);
+    if (nuovo) { const r = rArt.push(); await r.set({...dati, qty}); registra({...dati, key:r.key}, 'nuovo', 0, qty, ''); await finito('Profilo aggiunto.'); }
+    else {
+      if (!articoli[a.key]) throw errore("L'articolo è stato eliminato da un altro dispositivo.");
+      await rArt.child(a.key).update(dati);
+      if (qty !== a.qty) await cambiaGiacenza(a.key, () => qty, 'rettifica', 'Modifica scheda');
+      await finito('Modifiche salvate.');
+    }
+  });
+  const pal = $('tavolozza'), noti = [...new Set([...COLORI, ...lista().map(b => nomeColore(b.color)), ...Object.keys(tinteSalvate)])].filter(Boolean);
+  $('noti').innerHTML = noti.map(n => `<button type="button" data-noto="${esc(n)}">${campione(n)}<span>${esc(n)}</span></button>`).join('') + `<button type="button" data-noto="">${ico('piu')}<span>Nuovo colore</span></button>`;
+  const apriPal = si => { pal.hidden = !si; $('aspBtn').setAttribute('aria-expanded', si); $('aspBtn').textContent = si ? 'Chiudi tavola' : 'Cambia aspetto'; };
+  const aggiorna = () => {
+    const n = nomeColore(f.color.value), v = scelto || (n ? aspetto(n) : null);
+    $('aspCamp').innerHTML = disegnaCampione(v);
+    $('aspTesto').textContent = scelto && n ? `Verrà salvato per tutti i profili ${n}` : v ? `Aspetto attuale di ${n}` : n ? `${n} non ha ancora un aspetto: sceglilo dalla tavola` : 'Scegli un aspetto e scrivi il nome';
+    f.querySelectorAll('[data-noto]').forEach(b => b.setAttribute('aria-pressed', !!n && b.dataset.noto === n));
+    f.querySelectorAll('[data-tinta]').forEach(b => b.setAttribute('aria-pressed', !!v && b.dataset.tinta === v.hex && !!b.dataset.legno === !!v.legno));
+  };
+  let nomeAuto = false;
+  const suMisura = () => { scelto = {hex:$('misTinta').value, legno:$('misLegno').checked}; aggiorna(); };
+  $('misTinta').oninput = $('misLegno').onchange = suMisura;
+  $('aspBtn').onclick = () => apriPal(pal.hidden);
+  f.color.oninput = () => { nomeAuto = false; aggiorna(); const n = nomeColore(f.color.value); if (n && !scelto && !aspetto(n)) apriPal(true); };
+  f.addEventListener('click', e => {
+    const b = e.target.closest('[data-noto],[data-tinta]'); if (!b) return;
+    if (b.dataset.noto != null) { scelto = null; nomeAuto = false; f.color.value = b.dataset.noto; apriPal(!b.dataset.noto || !aspetto(b.dataset.noto)); if (!b.dataset.noto) f.color.focus(); }
+    else { scelto = {hex:b.dataset.tinta, legno:!!b.dataset.legno}; if (nomeAuto || !f.color.value.trim()) { f.color.value = b.dataset.nome; nomeAuto = true; } $('misTinta').value = scelto.hex; $('misLegno').checked = scelto.legno; }
+    aggiorna();
+  });
+  aggiorna(); if (x.color && !aspetto(x.color)) apriPal(true);
+  if (nuovo) f.code.focus();
+}
+function finestraMovimento(a){
+  const f = apri(`<h2>${esc(a.code)}</h2>${cellaColore(a.color)}<p class="sotto">${esc(a.desc)}. Giacenza attuale: ${a.qty}</p>
+    <label class="lab">Operazione<select class="campo" name="tipo"><option value="scarico">Scarico, esce dal magazzino</option><option value="carico">Carico, entra in magazzino</option><option value="rettifica">Rettifica, imposta la quantità contata</option></select></label>
+    <label class="lab"><span id="etQta">Pezzi</span><input class="campo" name="n" type="number" min="0" inputmode="numeric"></label>
+    <label class="lab">Commessa o nota<input class="campo" name="nota" autocomplete="off"></label>${fine('Registra movimento')}`,
+  async d => {
+    serveRete();
+    const t = d.get('tipo'), n = intero(d.get('n'), t === 'rettifica' ? 'Quantità contata' : 'Pezzi', t === 'rettifica' ? 0 : 1);
+    await cambiaGiacenza(a.key, q => t === 'rettifica' ? n : t === 'carico' ? q + n : q - n, t, d.get('nota').trim());
+    avviso('Movimento registrato.');
+  });
+  f.tipo.onchange = () => $('etQta').textContent = f.tipo.value === 'rettifica' ? 'Quantità contata' : 'Pezzi';
+  f.n.focus();
+}
+const chiedi = (titolo, testo, bottone, fn) => apri(`<h2>${esc(titolo)}</h2><p>${esc(testo)}</p>${fine(bottone, 'pieno-rosso', 'Indietro')}`, fn);
+function finestraRicevi(id){
+  const o = ordini[id];
+  apri(`<h2>Ricevi ${esc(o.num)}</h2><p>Controlla i pezzi arrivati. Verranno caricati in giacenza.</p><div class="lista"><table><tbody>${o.righe.map((r, i) => { const m = r.qty - int(r.ric), c = !!articoli[r.key];
+    return `<tr><td class="largo"><div class="codice">${esc(r.code)}</div><div class="sotto">${esc(r.color)}. ${!c ? 'Articolo eliminato dal magazzino' : m > 0 ? `Mancano ${m} su ${r.qty}` : 'Già arrivato'}</div></td><td class="fin num"><input class="campo piccolo" name="r${i}" type="number" min="0" max="${m}" inputmode="numeric" value="${c ? Math.max(0, m) : 0}" ${c && m > 0 ? '' : 'disabled'} aria-label="Arrivati ${esc(r.code)}"></td></tr>`; }).join('')}</tbody></table></div>${fine('Carica in magazzino')}`,
+  async d => {
+    serveRete();
+    const vuole = o.righe.map((r, i) => d.has('r' + i) ? intero(d.get('r' + i), r.code, 0) : 0);
+    if (!vuole.some(Boolean)) throw errore('Indica almeno un pezzo arrivato.');
+    o.righe.forEach((r, i) => { if (vuole[i] > r.qty - int(r.ric)) throw errore(`${r.code} ${r.color}: ne mancano solo ${r.qty - int(r.ric)}.`); });
+    let superato = false;
+    const t = await rExtra.child('ordini/' + id).transaction(x => {
+      if (x === null) return null;
+      superato = !aperto(x) || x.righe.some((r, i) => vuole[i] > r.qty - int(r.ric));
+      if (superato) return;
+      const righe = x.righe.map((r, i) => ({...r, ric:int(r.ric) + vuole[i]}));
+      return {...x, righe, stato:righe.every(r => r.ric >= r.qty) ? 'ricevuto' : 'parziale'};
+    });
+    if (superato || !t.committed || !t.snapshot.val()) throw errore("L'ordine è stato aggiornato da un altro dispositivo. Chiudi e riapri questa finestra.");
+    const falliti = [];
+    for (let i = 0; i < vuole.length; i++) if (vuole[i]) {
+      try { await cambiaGiacenza(o.righe[i].key, q => q + vuole[i], 'carico', 'Ordine ' + o.num); }
+      catch (e) { console.error(e); falliti.push(`${vuole[i]} x ${o.righe[i].code} ${o.righe[i].color}`); }
+    }
+    if (falliti.length) { apri(`<h2>Carico incompleto</h2><p>L'ordine risulta ricevuto, ma questi pezzi non sono entrati in giacenza. Caricali a mano:</p><p><strong>${falliti.map(esc).join('<br>')}</strong></p><div class="fine"><button type="button" class="btn primo" data-act="chiudi">Ho capito</button></div>`, () => {}); return false; }
+    avviso('Merce caricata in magazzino.');
+  });
+}
+function finestraStoria(a){
+  const r = movimenti.filter(m => m.key === a.key);
+  apri(`<h2>Movimenti di ${esc(a.code)}</h2>${cellaColore(a.color)}${r.length ? `<div class="lista"><table><tbody>${r.map(m => `<tr><td>${quando(m.ts)}<div class="sotto">${nomeTipo[m.tipo] || esc(m.tipo)}${m.nota ? ', ' + esc(m.nota) : ''}${m.chi ? ', ' + esc(m.chi) : ''}</div></td><td class="num fin">${segno(int(m.delta))}<div class="sotto">${int(m.prima)} → ${int(m.dopo)}</div></td></tr>`).join('')}</tbody></table></div>` : '<p>Nessun movimento recente per questo articolo.</p>'}<div class="fine"><button type="button" class="btn" data-act="chiudi">Chiudi</button></div>`, () => {});
+}
+
+/* ---------- Ordini ---------- */
+function salvaBozza(){ memo.set('bozza', bozza); memo.set('notaBozza', notaBozza); }
+function inBozza(a, n){
+  const r = bozza.find(x => x.key === a.key);
+  if (r) r.qty += n; else bozza.push({key:a.key, code:a.code, color:a.color, desc:a.desc, sector:a.sector, qty:n});
+  delete proposte[a.key]; salvaBozza();
+}
+async function confermaOrdine(){
+  if (!pronto() || !bozza.length || confermaOrdine.in) return;
+  confermaOrdine.in = true;
+  await prova(async () => {
+    const anno = new Date().getFullYear();
+    const c = await rExtra.child('contatori/ordini_' + anno).transaction(n => (n || 0) + 1);
+    const num = `ORD-${anno}-${String(c.snapshot.val()).padStart(3, '0')}`;
+    await rExtra.child('ordini').push().set({num, ts:TS, chi:operatore, nota:notaBozza.trim(), stato:'attesa', righe:bozza.map(r => ({...r, ric:0}))});
+    bozza = []; notaBozza = ''; salvaBozza(); disegna(); avviso(`Ordine ${num} registrato.`);
+  });
+  confermaOrdine.in = false;
+}
+function stampaOrdine(o){
+  $('stampa').innerHTML = `<div class="sopra"><div><strong>${esc(AZIENDA)}</strong><h1>Ordine materiale${o.num ? ' ' + esc(o.num) : ''}</h1></div><div>Data ${giorno(o.ts)}</div></div>
+    ${o.nota ? `<p style="margin-bottom:10px">${esc(o.nota)}</p>` : ''}<table><thead><tr><th>Codice Schuco</th><th>Descrizione</th><th>Colore</th><th class="num">Quantità</th><th>Arrivati</th></tr></thead><tbody>${o.righe.map(r => `<tr><td><strong>${esc(r.code)}</strong></td><td>${esc(r.desc)}</td><td>${esc(r.color)}</td><td class="num"><strong>${r.qty}</strong></td><td>${int(r.ric) || ''}</td></tr>`).join('')}</tbody></table>
+    <p style="margin-top:10px">Totale pezzi: <strong>${o.righe.reduce((s, r) => s + r.qty, 0)}</strong></p><div class="firme"><span>Richiesto da ${esc(o.chi || '')}</span><span>Ricevuto da</span></div>`;
+  window.print();
+}
+function caricaPdfLib(){
+  return caricaPdfLib.p ??= new Promise((ok, no) => {
+    const x = document.createElement('script'); x.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+    x.onload = () => ok(window.PDFLib);
+    x.onerror = () => { caricaPdfLib.p = null; x.remove(); no(errore('PDF non creato: serve internet. Puoi usare Stampa e scegliere "Salva come PDF".')); };
+    document.head.append(x);
+  });
+}
+async function pdfOrdine(o){
+  const {PDFDocument, StandardFonts, rgb} = await caricaPdfLib();
+  const doc = await PDFDocument.create(), N = await doc.embedFont(StandardFonts.Helvetica), B = await doc.embedFont(StandardFonts.HelveticaBold);
+  const L = 40, R = 555, nero = rgb(0, 0, 0), grigio = rgb(.6, .6, .6);
+  const pul = t => [...String(t ?? '').replace(/\s+/g, ' ')].map(c => { try { N.encodeText(c); return c; } catch { return '?'; } }).join('');
+  const acapo = (t, f, dim, w) => { // divide il testo nella larghezza, spezzando anche le parole troppo lunghe
+    const righe = []; let r = '';
+    for (const parola of pul(t).split(' ')) {
+      if (f.widthOfTextAtSize(r ? r + ' ' + parola : parola, dim) <= w) { r = r ? r + ' ' + parola : parola; continue; }
+      if (r) righe.push(r); r = '';
+      for (const c of parola) { if (f.widthOfTextAtSize(r + c, dim) > w) { righe.push(r); r = ''; } r += c; }
+    }
+    return [...righe, r];
+  };
+  const col = [['Codice Schuco', 40, 105], ['Descrizione', 145, 195], ['Colore', 340, 95], ['Quantità', 435, 60], ['Arrivati', 495, 60]];
+  let pg, y;
+  const testo = (t, x, yy, f = N, size = 10) => pg.drawText(pul(t), {x, y:yy, size, font:f, color:nero});
+  const linea = (yy, th = .5, c = grigio, a = L, b = R) => pg.drawLine({start:{x:a, y:yy}, end:{x:b, y:yy}, thickness:th, color:c});
+  const intesta = () => { pg.drawRectangle({x:L, y:y - 20, width:R - L, height:20, color:rgb(.92, .94, .97)}); col.forEach(([t, x, w]) => testo(t, t === 'Quantità' ? x + w - 6 - B.widthOfTextAtSize(t, 9.5) : x + 5, y - 14, B, 9.5)); y -= 20; };
+  const nuova = () => { pg = doc.addPage([595, 842]); y = 800; };
+  nuova();
+  testo(AZIENDA, L, y - 10, B, 11);
+  testo('Ordine materiale' + (o.num ? ' ' + o.num : ''), L, y - 34, B, 20);
+  const dt = 'Data ' + giorno(o.ts); testo(dt, R - N.widthOfTextAtSize(dt, 10), y - 34);
+  y -= 44; linea(y, 1.5, nero); y -= 18;
+  if (o.nota) { acapo(o.nota, N, 10.5, R - L).forEach(t => { testo(t, L, y, N, 10.5); y -= 14; }); y -= 4; }
+  intesta();
+  o.righe.forEach(r => {
+    const celle = [acapo(r.code, B, 10.5, 95), acapo(r.desc, N, 10, 185), acapo(r.color, N, 10, 85)];
+    const h = Math.max(...celle.map(c => c.length)) * 13 + 9;
+    if (y - h < 60) { nuova(); intesta(); }
+    celle.forEach((c, i) => c.forEach((t, n) => testo(t, col[i][1] + 5, y - 15 - n * 13, i ? N : B, i ? 10 : 10.5)));
+    const q = String(r.qty); testo(q, 489 - B.widthOfTextAtSize(q, 11), y - 15, B, 11);
+    if (int(r.ric)) testo(int(r.ric), 500, y - 15);
+    y -= h; linea(y);
+  });
+  if (y < 130) nuova();
+  y -= 20; testo('Totale pezzi: ' + o.righe.reduce((s, r) => s + r.qty, 0), L, y, B, 11);
+  y -= 60; linea(y, .8, nero, L, 270); linea(y, .8, nero, 325, R);
+  testo('Richiesto da ' + (o.chi || ''), L, y - 14); testo('Ricevuto da', 325, y - 14);
+  const pp = doc.getPages();
+  pp.forEach((p, i) => { pg = p; const t = `Pagina ${i + 1} di ${pp.length}`; testo(t, R - N.widthOfTextAtSize(t, 8.5), 28, N, 8.5); });
+  scarica(new Blob([await doc.save()], {type:'application/pdf'}), `${o.num || 'ordine_bozza_' + new Date().toLocaleDateString('sv-SE')}.pdf`);
+}
+function scarica(blob, nome){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+function csv(nome, righe){
+  const c = v => { let s = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@\t]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+  scarica(new Blob(['\ufeff' + righe.map(r => r.map(c).join(';')).join('\r\n')], {type:'text/csv;charset=utf-8'}), `${nome}_${new Date().toLocaleDateString('sv-SE')}.csv`);
+}
+
+/* ---------- Azioni ---------- */
+const rapido = (k, d) => pronto() && prova(() => cambiaGiacenza(k, q => q + d, null, '', true));
+const AZIONI = {
+  scegli(d){ scegliPerOrdine(d.k); },
+  vai(d){ vista = d.v; ordCerca = ordColore = ''; stato = 'tutti'; $('cerca').value = ''; $('fColore').value = ''; disegna(); scrollTo(0, 0); },
+  stato(d){ stato = d.v; disegna(); }, tipoMov(d){ tipoMov = d.v; disegna(); },
+  ordinaPer(d){ ordina = {campo:d.v, verso:ordina.campo === d.v ? -ordina.verso : 1}; disegna(); },
+  pulisci(){ stato = 'tutti'; $('cerca').value = ''; $('fColore').value = ''; disegna(); },
+  chiudi(){ dlg.close(); },
+  nuovo(){ finestraArticolo(); },
+  modifica(d){ finestraArticolo(articoli[d.k]); }, duplica(d){ finestraArticolo(articoli[d.k], true); },
+  movimento(d){ finestraMovimento(articoli[d.k]); }, storia(d){ finestraStoria(articoli[d.k]); },
+  piu(d){ rapido(d.k, 1); }, meno(d){ rapido(d.k, -1); },
+  elimina(d){
+    const a = articoli[d.k];
+    chiedi(`Eliminare ${a.code} ${a.color}?`, a.qty ? `Ci sono ancora ${a.qty} pezzi in giacenza. L'articolo sparisce da tutti i dispositivi.` : "L'articolo sparisce da tutti i dispositivi.", 'Elimina', async () => {
+      serveRete();
+      const s = (await rArt.child(a.key).once('value')).val(); if (!s) return;
+      await rArt.child(a.key).remove(); registra({...a, ...s, key:a.key}, 'eliminato', int(s.qty), 0, '');
+      avviso('Articolo eliminato.', false, () => pronto() && prova(async () => { await rArt.child(a.key).set(s); registra({...a, ...s, key:a.key}, 'nuovo', 0, int(s.qty), 'Eliminazione annullata'); avviso('Articolo ripristinato.'); }));
+    });
+  },
+  eliminaAlzante(){
+    const n = alzante.length, pz = alzante.reduce((s, a) => s + int(a.qty), 0);
+    chiedi(`Eliminare ${n} articoli Alzante?`, `Verranno cancellati per sempre dal database, con ${pz} pezzi in giacenza. Prima viene scaricata una copia per Excel. Gli articoli Coprifilo non vengono toccati.`, 'Elimina per sempre', async () => {
+      serveRete();
+      const righe = Object.entries((await rArt.once('value')).val() || {}).filter(([, a]) => a && a.sector === 'ALZANTE');
+      if (!righe.length) return;
+      csv('copia_alzante', [['Colore','Codice','Descrizione','Giacenza'], ...righe.map(([, a]) => [String(a.color || ''), String(a.code || ''), String(a.desc || ''), int(a.qty)])]);
+      await rArt.update(Object.fromEntries(righe.map(([k]) => [k, null])));
+      avviso(`Eliminati ${righe.length} articoli Alzante.`);
+    });
+  },
+  ordina(d){ const a = articoli[d.k], n = Math.max(1, int(proposta(a))); inBozza(a, n); disegna(); avviso(`${a.code}: ${n} pezzi aggiunti alla bozza d'ordine.`); },
+  tuttiInBozza(){ const r = daRiordinare().filter(a => !bozza.some(b => b.key === a.key)); r.forEach(a => inBozza(a, Math.max(1, int(proposta(a))))); AZIONI.vai({v:'ORDINI'}); },
+  togliRiga(d){ bozza.splice(+d.i, 1); salvaBozza(); disegna(); },
+  svuota(){ const v = bozza, n = notaBozza; bozza = []; notaBozza = ''; salvaBozza(); disegna(); avviso('Bozza svuotata.', false, () => { bozza = v; notaBozza = n; salvaBozza(); disegna(); }); },
+  conferma: confermaOrdine,
+  stampaBozza(){ stampaOrdine({righe:bozza, nota:notaBozza, chi:operatore}); },
+  pdfBozza(){ prova(() => pdfOrdine({righe:bozza, nota:notaBozza, chi:operatore})); },
+  pdfOrdine(d){ prova(() => pdfOrdine(ordini[d.k])); },
+  stampaOrdine(d){ stampaOrdine(ordini[d.k]); },
+  async copiaBozza(){
+    const t = `${AZIENDA}, ordine del ${giorno()}\n${notaBozza ? notaBozza + '\n' : ''}\n` + bozza.map(r => `${r.qty} pz  ${r.code}  ${r.color}  ${r.desc}`).join('\n');
+    try { await navigator.clipboard.writeText(t); avviso('Testo copiato: incollalo in una email o su WhatsApp.'); }
+    catch { const f = apri('<h2>Testo dell\'ordine</h2><textarea class="campo" rows="10" readonly aria-label="Testo dell\'ordine"></textarea><div class="fine"><button type="button" class="btn" data-act="chiudi">Chiudi</button></div>', () => {}); const x = f.querySelector('textarea'); x.value = t; x.select(); }
+  },
+  ricevi(d){ finestraRicevi(d.k); },
+  chiudiOrdine(d){
+    const o = ordini[d.k], parz = o.righe.some(r => int(r.ric));
+    chiedi(parz ? `Chiudere ${o.num}?` : `Annullare ${o.num}?`, parz ? 'I pezzi non ancora arrivati non saranno più attesi. Quelli già caricati restano in giacenza.' : "L'ordine resta nell'elenco come annullato e la merce non sarà più attesa.", parz ? 'Chiudi ordine' : 'Annulla ordine', async () => {
+      serveRete(); let no = false;
+      await rExtra.child('ordini/' + d.k).transaction(x => { if (x === null) return null; no = !aperto(x); if (no) return; return {...x, stato:x.righe.some(r => int(r.ric)) ? 'chiuso' : 'annullato'}; });
+      if (no) throw errore("L'ordine è già stato chiuso da un altro dispositivo.");
+      avviso(parz ? 'Ordine chiuso.' : 'Ordine annullato.');
+    });
+  },
+  operatore(){ const f = apri(`<h2>Operatore</h2><label class="lab">Nome<small>Compare nei movimenti e negli ordini fatti da questo dispositivo.</small><input class="campo" name="n" value="${esc(operatore)}"></label>${fine('Salva nome')}`, d => { operatore = d.get('n').trim(); memo.set('operatore', operatore); disegna(); }); f.n.focus(); },
+  stampaInventario(){
+    const r = visibili();
+    $('stampa').innerHTML = `<div class="sopra"><div><strong>${esc(AZIENDA)}</strong><h1>Inventario ${SETTORI[vista]}</h1></div><div>Data ${giorno()}</div></div><table><thead><tr><th>Codice Schuco</th><th>Descrizione</th><th>Colore</th><th>Posizione</th><th class="num">Giacenza</th><th>Contati</th></tr></thead><tbody>${r.map(a => `<tr><td><strong>${esc(a.code)}</strong></td><td>${esc(a.desc)}</td><td>${esc(a.color)}</td><td>${esc(a.pos)}</td><td class="num">${a.qty}</td><td style="width:80px"></td></tr>`).join('')}</tbody></table>`;
+    window.print();
+  },
+  csvInventario(){ csv('inventario_' + vista.toLowerCase(), [['Settore','Colore','Codice','Descrizione','Posizione','Giacenza','Scorta minima','Stato'], ...visibili().map(a => [a.sector, a.color, a.code, a.desc, a.pos, a.qty, a.min, nomeLivello[livello(a)]])]); },
+  csvMovimenti(){ csv('movimenti', [['Data','Movimento','Codice','Colore','Descrizione','Pezzi','Prima','Dopo','Commessa o nota','Operatore'], ...movFiltrati().map(m => [quando(m.ts), nomeTipo[m.tipo] || m.tipo, m.code, m.color, m.desc, int(m.delta), int(m.prima), int(m.dopo), m.nota, m.chi])]); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  if (b.dataset.k && !articoli[b.dataset.k] && !ordini[b.dataset.k]) return;
+  AZIONI[b.dataset.act](b.dataset);
+});
+document.addEventListener('submit', e => {
+  if (e.target.dataset.form !== 'riga') return;
+  e.preventDefault();
+  let a = articoli[$('ordArt').value];
+  if (!a && (ordCerca.trim() || ordColore)) { const t = articoliOrdine(); if (t.length === 1) { if (!$('ordQta').value) return scegliPerOrdine(t[0].key); a = t[0]; } }
+  const n = int($('ordQta').value);
+  if (!a) return avviso('Scegli un profilo.', true);
+  if (n < 1) return avviso('Scrivi quanti pezzi ordinare.', true);
+  inBozza(a, n); $('ordArt').value = ''; $('ordQta').value = ''; ordCerca = ''; disegna(); avviso(`${a.code} ${a.color}: ${n} pezzi aggiunti alla bozza.`); document.querySelector('[data-in=ordCerca]').focus();
+});
+document.addEventListener('input', e => {
+  const d = e.target.dataset, v = int(e.target.value);
+  if (d.in === 'proposta') proposte[d.k] = e.target.value;
+  if (d.in === 'ordCerca') { ordCerca = e.target.value; disegna(); }
+  if (d.in === 'nota') { notaBozza = e.target.value; salvaBozza(); }
+  if (d.in === 'bozza' && v > 0) { bozza[d.i].qty = v; salvaBozza(); $('totBozza').textContent = bozza.reduce((s, r) => s + r.qty, 0); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'ordColore') { ordColore = e.target.value; disegna(); return; }
+  if (e.target.id === 'ordArt') { disegna(); if (e.target.value) $('ordQta').focus(); return; }
+  if (e.target.dataset.in === 'bozza' && int(e.target.value) < 1) e.target.value = bozza[e.target.dataset.i].qty; });
+$('cerca').addEventListener('input', disegna);
+$('fColore').addEventListener('change', disegna);
+document.addEventListener('keydown', e => { if (e.key === '/' && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !$('filtri').hidden) { e.preventDefault(); $('cerca').focus(); } });
+const logo = $('logo'), senzaLogo = () => logo.parentNode.innerHTML = '<strong>Magazzino PVC</strong>';
+if (logo.complete && !logo.naturalWidth) senzaLogo(); else logo.onerror = senzaLogo;
+disegna();
+</script>
+</body>
+</html>
