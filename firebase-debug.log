@@ -1,0 +1,94 @@
+[debug] [2026-12-29T12:22:07.159Z] ----------------------------------------------------------------------
+[debug] [2026-12-29T12:22:07.165Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\Lenovo\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy
+[debug] [2026-12-29T12:22:07.165Z] CLI Version:   15.18.0
+[debug] [2026-12-29T12:22:07.166Z] Platform:      win32
+[debug] [2026-12-29T12:22:07.166Z] Node Version:  v24.14.1
+[debug] [2026-12-29T12:22:07.166Z] Time:          Tue Dec 29 2026 13:22:07 GMT+0100 (Ora standard dell’Europa centrale)
+[debug] [2026-12-29T12:22:07.167Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-29T12:22:10.155Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-29T12:22:10.155Z] > authorizing via signed-in user (eleonora.amato2001@gmail.com)
+[debug] [2026-12-29T12:22:10.155Z] [iam] checking project magazzino-734e9 for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-29T12:22:10.157Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:10.158Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:10.159Z] > refreshing access token with scopes: []
+[debug] [2026-12-29T12:22:10.161Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-12-29T12:22:10.161Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:10.363Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-12-29T12:22:10.363Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:10.364Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions [none]
+[debug] [2026-12-29T12:22:10.364Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions  x-goog-user-project=magazzino-734e9
+[debug] [2026-12-29T12:22:10.365Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-29T12:22:11.131Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions 401
+[debug] [2026-12-29T12:22:11.131Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"CREDENTIALS_MISSING","metadata":{"method":"google.cloudresourcemanager.v1.Projects.TestIamPermissions","service":"cloudresourcemanager.googleapis.com"}}]}}
+[debug] [2026-12-29T12:22:11.131Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-12-29T12:22:11.134Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:11.137Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:11.137Z] > refreshing access token with scopes: []
+[debug] [2026-12-29T12:22:11.139Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-12-29T12:22:11.139Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:11.197Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-12-29T12:22:11.197Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:11.201Z] [iam] error while checking permissions, command may fail: Request to https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-12-29T12:22:11.206Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:11.207Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/magazzino-734e9 [none]
+[debug] [2026-12-29T12:22:11.500Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/magazzino-734e9 401
+[debug] [2026-12-29T12:22:11.501Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/magazzino-734e9 {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED"}}
+[debug] [2026-12-29T12:22:11.501Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-12-29T12:22:11.502Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:11.504Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:11.504Z] > refreshing access token with scopes: []
+[debug] [2026-12-29T12:22:11.505Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-12-29T12:22:11.505Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:11.560Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-12-29T12:22:11.560Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:11.561Z] Request to https://firebase.googleapis.com/v1beta1/projects/magazzino-734e9 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[error] 
+[error] Error: Assertion failed: resolving hosting target of a site with no site name or target name. This should have caused an error earlier
+[debug] [2026-12-29T12:22:37.603Z] ----------------------------------------------------------------------
+[debug] [2026-12-29T12:22:37.607Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\Lenovo\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy
+[debug] [2026-12-29T12:22:37.607Z] CLI Version:   15.18.0
+[debug] [2026-12-29T12:22:37.608Z] Platform:      win32
+[debug] [2026-12-29T12:22:37.608Z] Node Version:  v24.14.1
+[debug] [2026-12-29T12:22:37.608Z] Time:          Tue Dec 29 2026 13:22:37 GMT+0100 (Ora standard dell’Europa centrale)
+[debug] [2026-12-29T12:22:37.609Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-29T12:22:40.603Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-29T12:22:40.604Z] > authorizing via signed-in user (eleonora.amato2001@gmail.com)
+[debug] [2026-12-29T12:22:40.604Z] [iam] checking project magazzino-734e9 for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-29T12:22:40.606Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:40.607Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:40.607Z] > refreshing access token with scopes: []
+[debug] [2026-12-29T12:22:40.610Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-12-29T12:22:40.610Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:40.791Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-12-29T12:22:40.791Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:40.791Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions [none]
+[debug] [2026-12-29T12:22:40.792Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions  x-goog-user-project=magazzino-734e9
+[debug] [2026-12-29T12:22:40.792Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-29T12:22:41.026Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions 401
+[debug] [2026-12-29T12:22:41.026Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"CREDENTIALS_MISSING","metadata":{"method":"google.cloudresourcemanager.v1.Projects.TestIamPermissions","service":"cloudresourcemanager.googleapis.com"}}]}}
+[debug] [2026-12-29T12:22:41.026Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-12-29T12:22:41.029Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:41.032Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:41.032Z] > refreshing access token with scopes: []
+[debug] [2026-12-29T12:22:41.034Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-12-29T12:22:41.034Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:41.105Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-12-29T12:22:41.105Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:41.109Z] [iam] error while checking permissions, command may fail: Request to https://cloudresourcemanager.googleapis.com/v1/projects/magazzino-734e9:testIamPermissions had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[debug] [2026-12-29T12:22:41.113Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:41.115Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/magazzino-734e9 [none]
+[debug] [2026-12-29T12:22:41.877Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/magazzino-734e9 401
+[debug] [2026-12-29T12:22:41.877Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/magazzino-734e9 {"error":{"code":401,"message":"Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.","status":"UNAUTHENTICATED"}}
+[debug] [2026-12-29T12:22:41.878Z] Got a 401 Unauthenticated error for a call that required authentication. Refreshing tokens.
+[debug] [2026-12-29T12:22:41.880Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:41.883Z] No OAuth tokens found
+[debug] [2026-12-29T12:22:41.883Z] > refreshing access token with scopes: []
+[debug] [2026-12-29T12:22:41.885Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-12-29T12:22:41.885Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:41.943Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 400
+[debug] [2026-12-29T12:22:41.944Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-29T12:22:41.945Z] Request to https://firebase.googleapis.com/v1beta1/projects/magazzino-734e9 had HTTP Error: 401, Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+[error] 
+[error] Error: Assertion failed: resolving hosting target of a site with no site name or target name. This should have caused an error earlier
